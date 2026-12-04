@@ -18,7 +18,7 @@ DEBUGFLAGS ?= -std=c17 -Wall -Wextra -g -O0
 
 all: test
 
-run: run-c run-py
+run: experiment
 
 run-c: src/main.out
 	@./src/main.out
@@ -26,7 +26,7 @@ run-c: src/main.out
 run-py:
 	@python3 src/main.py
 
-test: test-c test-py
+test: test-c test-py test-search
 
 test-c: tests/test_sort.out
 	@./tests/test_sort.out
@@ -51,5 +51,17 @@ tests/test_sort.out: tests/test_sort.c src/sort.c src/sort.h
 	$(CC) $(CFLAGS) -Isrc -o $@ tests/test_sort.c src/sort.c
 
 clean:
-	rm -f src/*.out tests/*.out
+	rm -f src/*.out tests/*.out project/*.out
 	rm -rf src/__pycache__ tests/__pycache__
+
+.PHONY: experiment test-search
+project/search.out: project/search.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+test-search: project/search.out
+	python3 project/test_search.py
+
+experiment: project/search.out
+	python3 project/experiment.py
+	@$(CC) --version | head -1 >> results/environment.txt
+	@echo "Build flags: $(CFLAGS)" >> results/environment.txt
