@@ -1,0 +1,5 @@
+Linux-6.8.0-1070-azure-x86_64-with-glibc2.41
+x86_64
+Python 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+cc (Debian 14.2.0-19) 14.2.0
+Build flags: -std=c17 -Wall -Wextra -O2

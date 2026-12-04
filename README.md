@@ -1,209 +1,46 @@
-# algorithm-env
+# 격자 지도에서 BFS · 다익스트라 · A* 성능 비교
 
-2026-2 **고급알고리즘**(SIT2001-01)의 **실습 환경 template**입니다.
-컴파일러와 Python이 들어 있는 컨테이너, `src`/`tests` 뼈대, 그리고 그것이
-실제로 도는지 보여 주는 정렬 예제 하나가 들어 있습니다.
+세 알고리즘을 같은 C 프로그램에서 실행해 최단 거리, 실행 시간(ms), 처리한 칸 수를 비교한다. 입력은 정사각형 격자이며, 왼쪽 위에서 오른쪽 아래까지 상하좌우로 이동한다. 한 칸의 비용은 1이다.
 
-- 강의 자료: [lec-algorithm.github.io/lecture](https://lec-algorithm.github.io/lecture/)
-- 강의 예제 코드: [lec-algorithm/algorithm-code](https://github.com/lec-algorithm/algorithm-code)
-- 시각화 자료: [lec-algorithm/algorithm-viz](https://github.com/lec-algorithm/algorithm-viz)
+## 실행 (GitHub Codespaces / 수업 Linux 컨테이너)
 
-## 언제 쓰나
-
-이 저장소는 **새 저장소의 출발점**입니다. 상단의 **Use this template**을 눌러
-자기 계정에 사본을 만들고 거기서 작업하세요.
-
-- **과제**를 낼 때
-- **개인프로젝트**를 시작할 때 (수업계획서상 GitHub 저장소 제출이 필수입니다)
-- 알고리즘 코드를 돌려 볼 환경이 필요할 때
-
-수업에서 다루는 예제 코드는 여기가 아니라 `algorithm-code`에 있습니다.
-그쪽은 매주 새 주제가 추가되므로, 복사하지 말고 저장소에서 바로 Codespace를
-만들거나 클론해서 `git pull`로 받으세요.
-
-## 준비물
-
-**GitHub 계정 하나면 됩니다.** 로컬에서 돌리려면 Git과 Docker가 필요합니다.
-컴파일러와 Python은 컨테이너 이미지 안에 들어 있어 따로 설치하지 않습니다.
-
-## 시작하기 (권장): Codespaces
-
-1. 이 저장소 상단의 **Use this template** → **Create a new repository**
-2. 저장소 이름을 정합니다 (예: `algorithms-hw1`, `my-algorithm-project`)
-3. 만들어진 **내 저장소**에서 **Code** → **Codespaces** 탭
-4. **Create codespace on main**
-
-잠시 기다리면 브라우저에 VS Code가 뜹니다. **그 터미널이 곧 컨테이너 안**이므로
-바로 아래 [돌려보기](#돌려보기)로 넘어가면 됩니다.
-
-## 로컬에서 하기
-
-위와 같이 **내 저장소를 먼저 만든 뒤** 그것을 클론합니다.
-
-```sh
-git clone https://github.com/<본인 계정>/<내 저장소>.git
-cd <내 저장소>
-docker compose up -d
-docker compose exec lab bash
-```
-
-처음 한 번은 이미지를 받느라 몇 분 걸립니다. 이후에는 몇 초면 뜹니다.
-**이후 모든 `docker compose` 명령은 이 폴더에서 칩니다.**
-
-VS Code를 쓴다면 Dev Containers 확장의 **Reopen in Container**를 골라도
-됩니다. Codespaces와 같은 설정을 씁니다.
-
-## 돌려보기
-
-컨테이너 안에서 `make` 한 단어면 됩니다.
-
-- 실행
-
-```sh
-make run
-```
-
-- 결과
-
-```console
-sorted: 1 2 3 4 5 6 7 8 9 10
-sorted: 1 2 3 4 5 6 7 8 9 10
-```
-
-C와 Python 두 구현이 같은 결과를 냅니다.
-
-## 테스트
-
-- 실행
+저장소 최상위에서 다음을 실행한다. GCC(C17), make, Python 3 표준 라이브러리만 사용한다. Codespaces에서는 별도 설치가 필요 없다.
 
 ```sh
 make test
+make run
 ```
 
-- 결과
+테스트가 성공하고 실험이 끝나면 터미널에 **72 maps / 2160 trials**와 대표 지도 비교표가 출력된다. 이 화면을 실제 실행 캡처로 사용하면 된다. 다른 컴퓨터에서 걸린 시간은 달라질 수 있다.
 
-```console
-ok    섞인 배열
-ok    이미 정렬된 배열
-ok    역순 배열
-ok    중복이 있는 배열
-ok    원소 하나
-ok    빈 배열
+## 결과 확인
 
-6 checks, 0 failures
-...
-Ran 7 tests in 0.001s
+- **results/report.html**: 세 그림이 한 파일에 들어 있다. 로컬로 다운로드해 브라우저에서 열면 각 그림의 **PNG 저장** 버튼을 쓸 수 있다. Codespaces에서는 왼쪽 탐색기에서 파일 우클릭 → Download.
+- **results/paths.svg**: 같은 우회형 지도에서 처리한 칸과 복원한 최단 경로. **time_ms.svg**, **expanded.svg**: 지도 크기별 평균 시간과 탐색량. 경로 유무를 분리하고, 각 패널에는 별도 축 최댓값을 표시한다.
+- **results/trials.csv**: 반복별 원자료. **maps.csv**: 지도별 10회 평균. **summary.csv**: 크기·유형·경로 유무별 지도 수 및 평균. **environment.txt**: 실행·빌드 환경.
+- **data/**: 실험에 사용한 텍스트 지도. 첫 줄은 한 변의 길이, 이후 각 줄은 한 행이다. `.`는 빈 칸, `#`는 벽이다. 같은 Python 환경에서 생성기를 다시 실행하면 동일한 지도가 만들어진다.
+- 실험을 다시 돌리면 같은 이름의 결과가 갱신된다. 보고서에 쓸 실행의 CSV와 그림은 함께 보관한다.
 
-OK
-```
+## 실험 구성
 
-테스트가 하나라도 실패하면 `make`가 0이 아닌 코드로 끝납니다. 과제를 내기
-전에 이 명령이 통과하는지 확인하세요.
+| 크기 | 유형 및 크기당 지도 수 |
+|---|---|
+| 50×50, 100×100, 200×200 | 개방형 1개, 무작위 20% 10개, 무작위 35% 10개, 우회형 3개 |
 
-| 명령 | 하는 일 |
-| --- | --- |
-| `make run` | 예제 실행 (C · Python) |
-| `make test` | 유닛 테스트 (C · Python) |
-| `make run-c` · `make run-py` | 한쪽만 실행 |
-| `make test-c` · `make test-py` | 한쪽만 테스트 |
-| `make debug` | 디버그 심볼을 넣어 빌드 |
-| `make clean` | 빌드 산출물 정리 |
+무작위 장애물 확률은 각 칸에 독립적으로 적용한다. 시드는 크기·밀도·지도 번호로 정하고, 양 끝은 항상 비운다. 우회형에는 교대로 위·아래에 틈이 난 벽을 3~5개 놓는다. 경로 없는 지도도 그대로 사용한다. 지도마다 알고리즘별 10회 실행하고 실행 순서를 순환시킨다.
 
-## VS Code에서 실행·디버그
+- 시간: 단조 시계로 탐색 자료구조 초기화부터 도착점 처리 또는 탐색 종료까지 측정한다. 지도 읽기, 경로 복원, 검증, 파일 쓰기, 메모리 해제는 제외한다.
+- 탐색량: 큐에서 유효한 칸을 꺼내 처리한 횟수. 출발점·도착점을 포함하며 오래된 힙 항목은 제외한다. 전체 CPU 연산 횟수와는 다르다.
+- BFS는 FIFO 큐, 다익스트라와 A*는 같은 이진 최소 힙을 쓴다. 이웃 순서는 상·우·하·좌. 다익스트라는 누적 비용이 같으면 삽입 순서, A*는 f가 같으면 작은 맨해튼 거리, 다시 같으면 삽입 순서를 따른다.
+- 검증: C에서 복원 경로의 인접성과 길이를 검사한다. 별도의 Python BFS로 모든 입력의 최단 거리와 경로 유무를 대조한다. 도달 불가일 때 길이는 -1이다.
 
-Codespaces나 Dev Containers로 열었다면 편집기에서 바로 됩니다.
+## 코드와 자료
 
-| 하고 싶은 것 | 방법 |
-| --- | --- |
-| 파일 하나 실행 | 편집기 오른쪽 위 **▶ 버튼** (Code Runner) |
-| 전체 실행 | `Cmd/Ctrl + Shift + B` (기본 빌드 작업이 `make run`) |
-| 테스트 | 명령 팔레트 → **Tasks: Run Test Task** |
-| C 디버그 | `F5` → **C 디버그 (현재 파일)** |
-| Python 디버그 | `F5` → **Python 디버그 (현재 파일)** |
+| 파일 | 역할 |
+|---|---|
+| project/search.c | 세 탐색 알고리즘, 큐·힙, 시간·탐색량 측정, 경로 검증 |
+| project/experiment.py | 입력 생성, 반복 실행, 검증, CSV 집계 |
+| project/figures.py | 원자료로 SVG 및 HTML 생성 |
+| project/test_search.py | 알려진 정답이 있는 작은 지도 검증 |
 
-`F5`를 누르면 빌드가 먼저 돌아 심볼이 있는 바이너리를 만들고 디버거가
-붙습니다. 중단점을 걸고 변수를 들여다볼 수 있습니다.
-
-### 파일 하나만 실행·디버그하기
-
-**C 디버그 (현재 파일)**은 열려 있는 `.c` 파일을 그대로 디버깅합니다. 폴더가
-늘어나도 구성을 새로 만들 필요가 없습니다.
-
-같은 폴더의 `.c`를 함께 링크하므로, 구현이 옆 파일에 있어도 됩니다. 대신
-**한 폴더에 `main`은 하나만** 두세요.
-
-터미널에서 직접 부를 수도 있습니다.
-
-```sh
-make src/main.debug.out && ./src/main.debug.out
-```
-
-### ▶ 버튼에 대해
-
-편집기 오른쪽 위의 ▶ 버튼은 **Code Runner** 확장이 제공합니다. C든 Python이든
-열려 있는 파일을 그대로 실행합니다.
-
-두 확장이 각각 ▶ 버튼을 내놓으면 헷갈리므로, C/C++ 확장 쪽은 꺼 두었습니다
-(`C_Cpp.debugShortcut`). 그쪽 버튼은 **파일 하나만** 컴파일해서 이런 오류를
-냅니다.
-
-```console
-undefined reference to `bubbleSort'
-collect2: error: ld returned 1 exit status
-```
-
-Code Runner도 기본 설정 그대로면 같은 문제가 나고, Python은 이미지에 없는
-`python`을 찾습니다. 그래서 `.vscode/settings.json`에서 두 가지를 고쳐
-두었습니다.
-
-- C는 `Makefile`의 `%.out` 규칙을 거쳐 **같은 폴더의 `.c`를 함께** 빌드합니다
-- Python은 `python3`로 실행합니다
-- 출력 패널이 아니라 **터미널**에서 돌립니다. 그래야 `scanf`나 `input()`이 멈추지 않습니다
-
-## 저장소 구조
-
-```plaintext
-algorithm-env/
-├── .devcontainer/devcontainer.json  # Codespaces · Dev Containers 설정
-├── compose.yml                      # 실습 컨테이너 (서비스 이름: lab)
-├── Dockerfile                       # gcc · gdb · make · python3 · git
-├── .vscode/                         # 빌드·디버그 설정 (F5, Cmd+Shift+B)
-├── Makefile                         # run · test · debug · clean
-├── src/
-│   ├── sort.h · sort.c              # C 구현
-│   ├── main.c                       # C 실행 예제
-│   ├── sort.py                      # Python 구현
-│   └── main.py                      # Python 실행 예제
-└── tests/
-    ├── test_sort.c                  # C 유닛 테스트 (표준 C만 사용)
-    └── test_sort.py                 # Python 유닛 테스트 (unittest)
-```
-
-## 규약
-
-- **실행 파일은 `*.out`으로 만듭니다.** `.gitignore`가 `*.out`만 걸러내므로,
-  컨테이너에서 컴파일한 Linux 바이너리가 커밋에 섞이지 않습니다.
-- **외부 라이브러리를 쓰지 않습니다.** C는 표준 라이브러리만, Python은 표준
-  모듈만 씁니다. C 테스트도 프레임워크 없이 `assert` 수준으로 직접 씁니다.
-- **C와 Python은 같은 알고리즘을 같은 이름의 함수로 구현합니다.** 언어 차이가
-  알고리즘 차이로 보이지 않게 합니다.
-- 파일명은 각 언어의 관례를 따릅니다. C는 camelCase(`bubbleSort`), Python은
-  snake_case(`bubble_sort`)입니다.
-
-## 자기 코드로 바꾸기
-
-`src`의 버블 정렬은 환경이 도는지 보여 주는 예제일 뿐입니다. 지우고 자기
-코드를 넣으세요. `tests`도 마찬가지입니다. 뼈대(`Makefile`, `src`, `tests`,
-컨테이너 설정)만 남기면 됩니다.
-
-## 변경 기록
-
-버전과 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
-
-## 정리
-
-```sh
-docker compose down
-```
-
-컨테이너를 지워도 코드는 그대로 남습니다.
+수업 [algorithm-env](https://github.com/lec-algorithm/algorithm-env) 템플릿을 사용했다. 기존 src/ 및 tests/ 정렬 코드는 템플릿 예제이며 본 실험은 project/에서 실행한다. 생성 스크립트는 입력 데이터와 함께 재현용으로 사용할 수 있다. 제출 전 실제 실행에서 생성된 결과와 그래프를 저장소에 포함하고, 최종 보고서에는 AI로 도움받은 코드 작성·검증 내용을 기록한다.
